@@ -2,8 +2,6 @@ package com.sinat.kcalerts;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
@@ -40,29 +38,35 @@ public class KillCountParserTest
 	public void agilityLapsAreFlagged()
 	{
 		KillCountParser.KillCount kc = KillCountParser.parse(
-			"Your Seers' Village Rooftop lap count is: <col=ff0000>111</col>.");
-		assertNotNull(kc);
+			"Your Seers' Village Rooftop lap count is: <col=ff0000>111</col>.").orElseThrow(AssertionError::new);
 		assertEquals("Seers' Village Rooftop", kc.getSource());
 		assertEquals(111, kc.getCount());
 		assertTrue(kc.isLap());
-		assertFalse(KillCountParser.parse("Your Zulrah kill count is: <col=ff0000>1</col>.").isLap());
+		assertFalse(KillCountParser.parse("Your Zulrah kill count is: <col=ff0000>1</col>.").get().isLap());
 	}
 
 	@Test
 	public void ignoresOtherMessages()
 	{
-		assertNull(KillCountParser.parse("You have a funny feeling like you're being followed."));
+		assertFalse(KillCountParser.parse("You have a funny feeling like you're being followed.").isPresent());
 		// Plain number with no colour tag: not a game KC message
-		assertNull(KillCountParser.parse("Your Zulrah kill count is: 420."));
+		assertFalse(KillCountParser.parse("Your Zulrah kill count is: 420.").isPresent());
 		// Our own alert text must never re-trigger the parser
-		assertNull(KillCountParser.parse("[KC Alerts] Nice! Zulrah KC: 69"));
-		assertNull(KillCountParser.parse(null));
+		assertFalse(KillCountParser.parse("[KC Alerts] Nice! Zulrah KC: 69").isPresent());
+		assertFalse(KillCountParser.parse(null).isPresent());
+	}
+
+	@Test
+	public void parseCount()
+	{
+		assertEquals(1337, KillCountParser.parseCount("1,337").getAsInt());
+		assertEquals(69, KillCountParser.parseCount(" 69 ").getAsInt());
+		assertFalse(KillCountParser.parseCount("banana").isPresent());
 	}
 
 	private static void assertKc(String msg, String source, int count)
 	{
-		KillCountParser.KillCount kc = KillCountParser.parse(msg);
-		assertNotNull(msg, kc);
+		KillCountParser.KillCount kc = KillCountParser.parse(msg).orElseThrow(() -> new AssertionError(msg));
 		assertEquals(source, kc.getSource());
 		assertEquals(count, kc.getCount());
 		assertFalse(kc.isLap());

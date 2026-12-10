@@ -14,7 +14,8 @@ import net.runelite.client.callback.ClientThread;
 
 /**
  * Shows alerts using the game's own notification pop-up, the same one the collection log and
- * combat achievements use. Pop-ups are queued so they never cover one that's already showing.
+ * combat achievements use. Pop-ups are queued so they never cover one that's already showing, and the
+ * Pop-up setting is checked when each one is shown, so switching it off also drops any still queued.
  * show() and showNext() must be called on the client thread.
  */
 @Singleton
@@ -32,8 +33,15 @@ class KcAlertsPopup
 	@Inject
 	private ClientThread clientThread;
 
+	@Inject
+	private KcAlertsConfig config;
+
 	void show(Alert alert)
 	{
+		if (!config.popup())
+		{
+			return;
+		}
 		queue.add(alert);
 		showNext();
 	}
@@ -46,6 +54,12 @@ class KcAlertsPopup
 	/** Call every game tick so queued pop-ups appear once the previous one has finished. */
 	void showNext()
 	{
+		if (!config.popup())
+		{
+			queue.clear();
+			return;
+		}
+
 		// Something (ours, collection log, combat achievement...) is already on screen: wait for it
 		if (queue.isEmpty() || client.getWidget(InterfaceID.NotificationDisplay.CONTAINER) != null)
 		{

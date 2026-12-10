@@ -37,7 +37,7 @@ public interface KcAlertsConfig extends Config
 
 	@ConfigItem(keyName = "repdigitEnabled", name = "Matching digits", description = "Dubs, trips, quads: the same digit repeated, like 222 or 5555",
 		section = numbersSection, position = 2)
-	default boolean repdigitEnabled()
+	default boolean matchingDigitsEnabled()
 	{
 		return true;
 	}
@@ -46,19 +46,19 @@ public interface KcAlertsConfig extends Config
 	@ConfigItem(keyName = "repdigitMinDigits", name = "Min matching digits",
 		description = "2 = also alert on dubs (11, 22, 33...); 3 = start at trips (111)",
 		section = numbersSection, position = 3)
-	default int repdigitMinDigits()
+	default int matchingDigitsMinDigits()
 	{
 		return 3;
 	}
 
 	@ConfigItem(keyName = "sequentialEnabled", name = "Straights", description = "Runs like 123, 1234, 987, 6543",
 		section = numbersSection, position = 4)
-	default boolean sequentialEnabled()
+	default boolean straightsEnabled()
 	{
 		return true;
 	}
 
-	@ConfigItem(keyName = "palindromeEnabled", name = "Palindromes", description = "Reads the same backwards: 121, 1221, 12321",
+	@ConfigItem(keyName = "palindromeEnabled", name = "Palindromes", description = "Reads the same backwards, like 1221 or 12321",
 		section = numbersSection, position = 5)
 	default boolean palindromeEnabled()
 	{

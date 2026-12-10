@@ -8,7 +8,7 @@ A RuneLite plugin that pings you when your kill count lands on a fun number.
 
   | KC | Label |
   |---|---|
-  | 67 | ¯\\\_(o_o)\_/¯ |
+  | 67 | ¯\\\_(o\_o)\_/¯ |
   | 69 | Nice |
   | 420 | Blaze it |
   | 666 | Spooky |

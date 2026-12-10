@@ -9,9 +9,10 @@ public class SpecialNumberMatcherTest
 {
 	private final TestConfig config = new TestConfig();
 
-	private String describe(int kc)
+	/** The reason's label, or null for an ordinary number (keeps the assertions short). */
+	private String describe(int count)
 	{
-		return new SpecialNumberMatcher(config).describe(kc);
+		return new SpecialNumberMatcher(config).describe(count).map(Reason::getLabel).orElse(null);
 	}
 
 	@Test
@@ -20,7 +21,7 @@ public class SpecialNumberMatcherTest
 		assertEquals("¯\\_(o_o)_/¯", describe(67));
 		assertEquals("Nice", describe(69));
 		assertEquals("Blaze it", describe(420));
-		assertEquals("Spooky", describe(666)); // meme list wins over repdigit
+		assertEquals("Spooky", describe(666)); // meme list wins over matching digits
 		assertNull(describe(68));
 	}
 
@@ -48,7 +49,7 @@ public class SpecialNumberMatcherTest
 		assertNull(describe(22)); // below the default 3-digit minimum
 		assertNull(describe(7));
 
-		config.repdigitMinDigits = 2;
+		config.matchingDigitsMinDigits = 2;
 		assertEquals("Dubs", describe(22));
 	}
 

@@ -12,9 +12,9 @@ class TestConfig implements KcAlertsConfig
 
 	boolean memeEnabled = DEFAULTS.memeEnabled();
 	String memeList = DEFAULTS.memeList();
-	boolean repdigitEnabled = DEFAULTS.repdigitEnabled();
-	int repdigitMinDigits = DEFAULTS.repdigitMinDigits();
-	boolean sequentialEnabled = DEFAULTS.sequentialEnabled();
+	boolean matchingDigitsEnabled = DEFAULTS.matchingDigitsEnabled();
+	int matchingDigitsMinDigits = DEFAULTS.matchingDigitsMinDigits();
+	boolean straightsEnabled = DEFAULTS.straightsEnabled();
 	boolean palindromeEnabled = DEFAULTS.palindromeEnabled();
 	int palindromeMinDigits = DEFAULTS.palindromeMinDigits();
 	boolean roundEnabled = DEFAULTS.roundEnabled();
@@ -34,21 +34,21 @@ class TestConfig implements KcAlertsConfig
 	}
 
 	@Override
-	public boolean repdigitEnabled()
+	public boolean matchingDigitsEnabled()
 	{
-		return repdigitEnabled;
+		return matchingDigitsEnabled;
 	}
 
 	@Override
-	public int repdigitMinDigits()
+	public int matchingDigitsMinDigits()
 	{
-		return repdigitMinDigits;
+		return matchingDigitsMinDigits;
 	}
 
 	@Override
-	public boolean sequentialEnabled()
+	public boolean straightsEnabled()
 	{
-		return sequentialEnabled;
+		return straightsEnabled;
 	}
 
 	@Override

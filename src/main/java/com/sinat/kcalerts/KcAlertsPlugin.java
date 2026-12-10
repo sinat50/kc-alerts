@@ -82,14 +82,13 @@ public class KcAlertsPlugin extends Plugin
 			return;
 		}
 
-		KillCountParser.KillCount kc = KillCountParser.parse(event.getMessage());
-		if (kc == null || (kc.isLap() && !config.includeLaps()))
-		{
-			return;
-		}
-
-		log.debug("KC message: {} = {}", kc.getSource(), kc.getCount());
-		handleKillCount(kc.getSource(), kc.getCount());
+		KillCountParser.parse(event.getMessage())
+			.filter(kc -> !kc.isLap() || config.includeLaps())
+			.ifPresent(kc ->
+			{
+				log.debug("KC message: {} = {}", kc.getSource(), kc.getCount());
+				handleKillCount(kc);
+			});
 	}
 
 	/**
@@ -111,12 +110,12 @@ public class KcAlertsPlugin extends Plugin
 			return;
 		}
 		String source = args.length > 1 ? String.join(" ", Arrays.copyOfRange(args, 1, args.length)) : "Zulrah";
-		handleKillCount(source, count.getAsInt());
+		handleKillCount(new KillCountParser.KillCount(source, count.getAsInt(), false));
 	}
 
-	private void handleKillCount(String source, int count)
+	private void handleKillCount(KillCountParser.KillCount kc)
 	{
-		Alerts.forKillCount(source, count, config).forEach(this::send);
+		AlertPlanner.alertsFor(kc, config).forEach(this::send);
 	}
 
 	private void send(Alert alert)
@@ -134,10 +133,7 @@ public class KcAlertsPlugin extends Plugin
 				.build());
 		}
 
-		if (config.popup())
-		{
-			popup.show(alert);
-		}
+		popup.show(alert);
 
 		notifier.notify(config.notification(), alert.text());
 	}

@@ -1,5 +1,6 @@
 package com.sinat.kcalerts;
 
+import java.util.Optional;
 import java.util.OptionalInt;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -14,7 +15,8 @@ final class KillCountParser
 	/*
 	 * Same pattern RuneLite's built-in Chat Commands plugin uses to record !kc. It runs on the raw message
 	 * (colour tags intact) and requires the count to be coloured, which keeps it from matching unrelated
-	 * "Your ... is: 5" messages. Examples (tags omitted):
+	 * "Your ... is: 5" messages. The "suffix" group is the wording between the name and "is:", e.g.
+	 * "kill count " or "lap count ". Examples (tags omitted):
 	 *   Your Zulrah kill count is: 420.
 	 *   Your Barrows chest count is: 69.
 	 *   Your completed Chambers of Xeric count is: 222.
@@ -24,8 +26,8 @@ final class KillCountParser
 	 */
 	private static final Pattern KC_PATTERN = Pattern.compile(
 		"Your (?:completion count for |subdued |completed )?(?:<col=[0-9a-f]{6}>)?(?<source>.+?)(?:</col>)? "
-			+ "(?<post>(?:(?:kill|harvest|lap|completion|success|Total Ticket) )?(?:count )?)is: ?"
-			+ "(?:<col=[0-9a-f]{6}>|@.+?@)(?<kc>[0-9,]+)</col>");
+			+ "(?<suffix>(?:(?:kill|harvest|lap|completion|success|Total Ticket) )?(?:count )?)is: ?"
+			+ "(?:<col=[0-9a-f]{6}>|@.+?@)(?<count>[0-9,]+)</col>");
 
 	private static final Pattern TAG = Pattern.compile("<[^>]*>");
 
@@ -45,30 +47,30 @@ final class KillCountParser
 
 	/**
 	 * @param message the raw chat message, colour tags included
-	 * @return the parsed kill count, or null if this isn't a KC message
+	 * @return the parsed kill count, or empty if this isn't a KC message
 	 */
-	static KillCount parse(String message)
+	static Optional<KillCount> parse(String message)
 	{
 		if (message == null)
 		{
-			return null;
+			return Optional.empty();
 		}
 
 		Matcher m = KC_PATTERN.matcher(message);
 		if (!m.find())
 		{
-			return null;
+			return Optional.empty();
 		}
 
-		OptionalInt count = parseCount(m.group("kc"));
+		OptionalInt count = parseCount(m.group("count"));
 		if (!count.isPresent())
 		{
-			return null;
+			return Optional.empty();
 		}
 
 		String source = TAG.matcher(m.group("source")).replaceAll("").trim();
-		boolean lap = m.group("post").startsWith("lap ");
-		return new KillCount(source, count.getAsInt(), lap);
+		boolean lap = m.group("suffix").startsWith("lap ");
+		return Optional.of(new KillCount(source, count.getAsInt(), lap));
 	}
 
 	/** Parses a count as the game writes it, e.g. "1,337"; empty if it isn't a number. */
@@ -76,7 +78,7 @@ final class KillCountParser
 	{
 		try
 		{
-			return OptionalInt.of(Integer.parseInt(text.replace(",", "")));
+			return OptionalInt.of(Integer.parseInt(text.trim().replace(",", "")));
 		}
 		catch (NumberFormatException e)
 		{

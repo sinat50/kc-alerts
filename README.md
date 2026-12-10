@@ -1,5 +1,7 @@
 # KC Alerts
 
+<img src="docs/icon.png" alt="KC Alerts icon" width="96">
+
 A RuneLite plugin that pings you when your kill count lands on a fun number.
 
 ## Which numbers

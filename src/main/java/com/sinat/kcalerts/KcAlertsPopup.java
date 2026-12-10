@@ -4,7 +4,6 @@ import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import javax.inject.Inject;
 import javax.inject.Singleton;
-import lombok.Value;
 import net.runelite.api.Client;
 import net.runelite.api.WidgetNode;
 import net.runelite.api.gameval.InterfaceID;
@@ -24,15 +23,8 @@ class KcAlertsPopup
 	/** The game's notification_display_init script: (title, body, title colour or -1 for default). */
 	private static final int NOTIFICATION_DISPLAY_INIT = 3343;
 
-	@Value
-	private static class Popup
-	{
-		String title;
-		String body;
-	}
-
 	// Concurrent because shutDown() clears it from the Swing thread
-	private final Queue<Popup> queue = new ConcurrentLinkedQueue<>();
+	private final Queue<Alert> queue = new ConcurrentLinkedQueue<>();
 
 	@Inject
 	private Client client;
@@ -40,9 +32,9 @@ class KcAlertsPopup
 	@Inject
 	private ClientThread clientThread;
 
-	void show(String title, String body)
+	void show(Alert alert)
 	{
-		queue.add(new Popup(title, body));
+		queue.add(alert);
 		showNext();
 	}
 
@@ -60,11 +52,11 @@ class KcAlertsPopup
 			return;
 		}
 
-		Popup popup = queue.poll();
+		Alert alert = queue.poll();
 		WidgetNode node = client.openInterface(notificationSlot(), InterfaceID.NOTIFICATION_DISPLAY,
 			WidgetModalMode.MODAL_CLICKTHROUGH);
 		Widget container = client.getWidget(InterfaceID.NotificationDisplay.CONTAINER);
-		client.runScript(NOTIFICATION_DISPLAY_INIT, popup.getTitle(), popup.getBody(), -1);
+		client.runScript(NOTIFICATION_DISPLAY_INIT, alert.getTitle(), alert.getDetail(), -1);
 
 		// The game's script animates the pop-up in and out; close the interface once it's done.
 		clientThread.invokeLater(() ->

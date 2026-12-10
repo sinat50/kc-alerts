@@ -2,12 +2,13 @@ package com.sinat.kcalerts;
 
 import com.google.inject.Provides;
 import java.util.Arrays;
+import java.util.OptionalInt;
 import javax.inject.Inject;
 import javax.inject.Named;
 import lombok.extern.slf4j.Slf4j;
 import net.runelite.api.ChatMessageType;
-import net.runelite.api.events.ChatMessage;
 import net.runelite.api.GameState;
+import net.runelite.api.events.ChatMessage;
 import net.runelite.api.events.CommandExecuted;
 import net.runelite.api.events.GameStateChanged;
 import net.runelite.api.events.GameTick;
@@ -87,8 +88,8 @@ public class KcAlertsPlugin extends Plugin
 			return;
 		}
 
-		log.debug("KC message: {} = {}", kc.getBoss(), kc.getCount());
-		handleKillCount(kc.getBoss(), kc.getCount());
+		log.debug("KC message: {} = {}", kc.getSource(), kc.getCount());
+		handleKillCount(kc.getSource(), kc.getCount());
 	}
 
 	/**
@@ -104,61 +105,22 @@ public class KcAlertsPlugin extends Plugin
 		}
 
 		String[] args = event.getArguments();
-		int count;
-		try
-		{
-			count = args.length > 0 ? Integer.parseInt(args[0].replace(",", "")) : 69;
-		}
-		catch (NumberFormatException e)
+		OptionalInt count = args.length > 0 ? KillCountParser.parseCount(args[0]) : OptionalInt.of(69);
+		if (!count.isPresent())
 		{
 			return;
 		}
-		String boss = args.length > 1 ? String.join(" ", Arrays.copyOfRange(args, 1, args.length)) : "Zulrah";
-		handleKillCount(boss, count);
+		String source = args.length > 1 ? String.join(" ", Arrays.copyOfRange(args, 1, args.length)) : "Zulrah";
+		handleKillCount(source, count.getAsInt());
 	}
 
-	private void handleKillCount(String boss, int count)
+	private void handleKillCount(String source, int count)
 	{
-		MilestoneMatcher matcher = buildMatcher();
-
-		String reason = matcher.describe(count);
-		if (reason != null)
-		{
-			alert(exclaim(reason), String.format("%s KC: %,d", boss, count));
-		}
-
-		if (config.warnBefore())
-		{
-			int next = count + 1;
-			String nextReason = matcher.describe(next);
-			if (nextReason != null)
-			{
-				alert("Heads up!", String.format("Next %s KC is %,d (%s)", boss, next, nextReason));
-			}
-		}
+		Alerts.forKillCount(source, count, config).forEach(this::send);
 	}
 
-	/** "Nice" becomes "Nice!", but labels like ¯\_(o_o)_/¯ or "Leet!!" are left alone. */
-	static String exclaim(String reason)
+	private void send(Alert alert)
 	{
-		return Character.isLetterOrDigit(reason.charAt(reason.length() - 1)) ? reason + "!" : reason;
-	}
-
-	private MilestoneMatcher buildMatcher()
-	{
-		// Rebuilt per KC message (a few per minute at most) so config edits apply instantly.
-		return new MilestoneMatcher(
-			config.memeEnabled(), config.memeList(),
-			config.repdigitEnabled(), config.repdigitMinDigits(),
-			config.sequentialEnabled(),
-			config.palindromeEnabled(), config.palindromeMinDigits(),
-			config.roundEnabled(), config.roundInterval());
-	}
-
-	private void alert(String title, String detail)
-	{
-		String text = title + " " + detail;
-
 		if (config.chatMessage())
 		{
 			chatMessageManager.queue(QueuedMessage.builder()
@@ -167,16 +129,16 @@ public class KcAlertsPlugin extends Plugin
 					.append(ChatColorType.HIGHLIGHT)
 					.append("[KC Alerts] ")
 					.append(ChatColorType.NORMAL)
-					.append(text)
+					.append(alert.text())
 					.build())
 				.build());
 		}
 
 		if (config.popup())
 		{
-			popup.show(title, detail);
+			popup.show(alert);
 		}
 
-		notifier.notify(config.notification(), text);
+		notifier.notify(config.notification(), alert.text());
 	}
 }

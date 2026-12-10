@@ -42,7 +42,7 @@ public class KillCountParserTest
 		KillCountParser.KillCount kc = KillCountParser.parse(
 			"Your Seers' Village Rooftop lap count is: <col=ff0000>111</col>.");
 		assertNotNull(kc);
-		assertEquals("Seers' Village Rooftop", kc.getBoss());
+		assertEquals("Seers' Village Rooftop", kc.getSource());
 		assertEquals(111, kc.getCount());
 		assertTrue(kc.isLap());
 		assertFalse(KillCountParser.parse("Your Zulrah kill count is: <col=ff0000>1</col>.").isLap());
@@ -59,11 +59,11 @@ public class KillCountParserTest
 		assertNull(KillCountParser.parse(null));
 	}
 
-	private static void assertKc(String msg, String boss, int count)
+	private static void assertKc(String msg, String source, int count)
 	{
 		KillCountParser.KillCount kc = KillCountParser.parse(msg);
 		assertNotNull(msg, kc);
-		assertEquals(boss, kc.getBoss());
+		assertEquals(source, kc.getSource());
 		assertEquals(count, kc.getCount());
 		assertFalse(kc.isLap());
 	}

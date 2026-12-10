@@ -4,50 +4,31 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * Pure number logic: decides whether a kill count is "special" and why.
+ * Pure number logic: decides whether a kill count is "special" and why, based on the user's settings.
  * Kept free of RuneLite dependencies so it can be unit tested on its own.
  */
-public final class MilestoneMatcher
+final class SpecialNumberMatcher
 {
-	private final boolean memeEnabled;
+	private final KcAlertsConfig config;
 	private final Map<Integer, String> memeNumbers;
-	private final boolean repdigitEnabled;
-	private final int repdigitMinDigits;
-	private final boolean sequentialEnabled;
-	private final boolean palindromeEnabled;
-	private final int palindromeMinDigits;
-	private final boolean roundEnabled;
-	private final int roundInterval;
 
-	public MilestoneMatcher(
-		boolean memeEnabled, String memeList,
-		boolean repdigitEnabled, int repdigitMinDigits,
-		boolean sequentialEnabled,
-		boolean palindromeEnabled, int palindromeMinDigits,
-		boolean roundEnabled, int roundInterval)
+	SpecialNumberMatcher(KcAlertsConfig config)
 	{
-		this.memeEnabled = memeEnabled;
-		this.memeNumbers = parseMemeList(memeList);
-		this.repdigitEnabled = repdigitEnabled;
-		this.repdigitMinDigits = Math.max(2, repdigitMinDigits);
-		this.sequentialEnabled = sequentialEnabled;
-		this.palindromeEnabled = palindromeEnabled;
-		this.palindromeMinDigits = Math.max(2, palindromeMinDigits);
-		this.roundEnabled = roundEnabled;
-		this.roundInterval = roundInterval;
+		this.config = config;
+		this.memeNumbers = parseMemeList(config.memeList());
 	}
 
 	/**
 	 * @return a short reason like "Nice" or "Repdigit", or null if the number isn't special.
 	 */
-	public String describe(int kc)
+	String describe(int kc)
 	{
 		if (kc <= 0)
 		{
 			return null;
 		}
 
-		if (memeEnabled && memeNumbers.containsKey(kc))
+		if (config.memeEnabled() && memeNumbers.containsKey(kc))
 		{
 			String label = memeNumbers.get(kc);
 			return label.isEmpty() ? "Meme number" : label;
@@ -55,22 +36,23 @@ public final class MilestoneMatcher
 
 		String s = Integer.toString(kc);
 
-		if (repdigitEnabled && s.length() >= repdigitMinDigits && isRepdigit(s))
+		if (config.repdigitEnabled() && s.length() >= Math.max(2, config.repdigitMinDigits()) && isRepdigit(s))
 		{
 			return "Repdigit";
 		}
 
-		if (sequentialEnabled && s.length() >= 3 && isSequential(s))
+		if (config.sequentialEnabled() && s.length() >= 3 && isSequential(s))
 		{
 			return "Straight";
 		}
 
-		if (palindromeEnabled && s.length() >= palindromeMinDigits && isPalindrome(s))
+		if (config.palindromeEnabled() && s.length() >= Math.max(2, config.palindromeMinDigits()) && isPalindrome(s))
 		{
 			return "Palindrome";
 		}
 
-		if (roundEnabled && roundInterval > 0 && kc % roundInterval == 0)
+		int interval = config.roundInterval();
+		if (config.roundEnabled() && interval > 0 && kc % interval == 0)
 		{
 			return "Milestone";
 		}

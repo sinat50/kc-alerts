@@ -1,5 +1,6 @@
 package com.sinat.kcalerts;
 
+import java.util.OptionalInt;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import lombok.Value;
@@ -22,7 +23,7 @@ final class KillCountParser
 	 *   Your Seers' Village Rooftop lap count is: 111.
 	 */
 	private static final Pattern KC_PATTERN = Pattern.compile(
-		"Your (?:completion count for |subdued |completed )?(?:<col=[0-9a-f]{6}>)?(?<boss>.+?)(?:</col>)? "
+		"Your (?:completion count for |subdued |completed )?(?:<col=[0-9a-f]{6}>)?(?<source>.+?)(?:</col>)? "
 			+ "(?<post>(?:(?:kill|harvest|lap|completion|success|Total Ticket) )?(?:count )?)is: ?"
 			+ "(?:<col=[0-9a-f]{6}>|@.+?@)(?<kc>[0-9,]+)</col>");
 
@@ -31,7 +32,8 @@ final class KillCountParser
 	@Value
 	static class KillCount
 	{
-		String boss;
+		/** What the count is for: a boss, raid, minigame or agility course, e.g. "Barrows chest". */
+		String source;
 		int count;
 		/** True for agility course lap counts rather than a boss/activity. */
 		boolean lap;
@@ -58,18 +60,27 @@ final class KillCountParser
 			return null;
 		}
 
-		int count;
-		try
-		{
-			count = Integer.parseInt(m.group("kc").replace(",", ""));
-		}
-		catch (NumberFormatException e)
+		OptionalInt count = parseCount(m.group("kc"));
+		if (!count.isPresent())
 		{
 			return null;
 		}
 
-		String boss = TAG.matcher(m.group("boss")).replaceAll("").trim();
+		String source = TAG.matcher(m.group("source")).replaceAll("").trim();
 		boolean lap = m.group("post").startsWith("lap ");
-		return new KillCount(boss, count, lap);
+		return new KillCount(source, count.getAsInt(), lap);
+	}
+
+	/** Parses a count as the game writes it, e.g. "1,337"; empty if it isn't a number. */
+	static OptionalInt parseCount(String text)
+	{
+		try
+		{
+			return OptionalInt.of(Integer.parseInt(text.replace(",", "")));
+		}
+		catch (NumberFormatException e)
+		{
+			return OptionalInt.empty();
+		}
 	}
 }

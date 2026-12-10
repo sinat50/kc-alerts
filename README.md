@@ -2,15 +2,37 @@
 
 A RuneLite plugin that pings you when your kill count lands on a fun number.
 
-- **Meme numbers** (editable list with labels): 67 "¯\_(o_o)_/¯", 69 "Nice", 420 "Blaze it", 666, 777, 1337, 6969, 8008, 42069
+## Which numbers
+
+- **Meme numbers**, from an editable list with optional labels. The defaults are:
+
+  | KC | Label |
+  |---|---|
+  | 67 | ¯\\\_(o_o)\_/¯ |
+  | 69 | Nice |
+  | 420 | Blaze it |
+  | 666 | Spooky |
+  | 777 | Jackpot |
+  | 1337 | Leet |
+  | 6969 | Double nice |
+  | 8008 | Calculator |
+  | 42069 | Legendary |
+
+  Add your own as `number:label`, comma-separated, e.g. `99:Max level, 404:Drop not found`.
 - **Repdigits**: 111, 222, 5555... (minimum length configurable; set it to 2 to include 11, 22, 33)
 - **Straights**: 123, 1234, 987, 6543
 - **Palindromes** (off by default): 1221, 12321
 - **Round milestones** (off by default): every N kills
 - **Agility laps** (off by default): apply all of the above to rooftop lap counts too
 
-Alerts go to the chatbox and/or a RuneLite desktop notification (right-click the toggle to customise sound/flash).
-There's also an optional (off by default) heads-up one kill *before* a special number so you can get your screenshot ready.
+## How you're told
+
+- **Pop-up**: the game's own notification pop-up, the same one the collection log uses. If another pop-up is
+  already showing (say, a collection log drop on the same kill), KC Alerts waits its turn.
+- **Chat message**: a highlighted `[KC Alerts]` line in the chatbox.
+- **Desktop notification**: right-click the toggle to customise sound, flash and so on.
+- **Heads-up one kill early** (off by default): tells you when your *next* kill will be special, so you can get
+  your screenshot ready.
 
 ## How it works
 
@@ -24,9 +46,5 @@ Tempoross and so on with nothing to set up.
 - `./gradlew run` launches RuneLite in developer mode with the plugin loaded (or run `KcAlertsPluginTest.main()`
   from IntelliJ). To log in with a Jagex account, follow
   https://github.com/runelite/runelite/wiki/Using-Jagex-Accounts
-
-## Publishing to the Plugin Hub
-
-Push this to a public GitHub repo, then open a PR on
-[runelite/plugin-hub](https://github.com/runelite/plugin-hub) adding a file under `plugins/` with your repo URL
-and commit hash.
+- In developer mode only, type `::kctest 69` (or `::kctest 222 Vorkath`) in chat to preview the alerts for that
+  kill count without killing anything.

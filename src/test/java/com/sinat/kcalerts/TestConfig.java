@@ -1,0 +1,83 @@
+package com.sinat.kcalerts;
+
+/**
+ * A KcAlertsConfig for tests: starts with the real defaults (what a fresh install sees),
+ * and each test changes only the fields it cares about.
+ */
+class TestConfig implements KcAlertsConfig
+{
+	private static final KcAlertsConfig DEFAULTS = new KcAlertsConfig()
+	{
+	};
+
+	boolean memeEnabled = DEFAULTS.memeEnabled();
+	String memeList = DEFAULTS.memeList();
+	boolean repdigitEnabled = DEFAULTS.repdigitEnabled();
+	int repdigitMinDigits = DEFAULTS.repdigitMinDigits();
+	boolean sequentialEnabled = DEFAULTS.sequentialEnabled();
+	boolean palindromeEnabled = DEFAULTS.palindromeEnabled();
+	int palindromeMinDigits = DEFAULTS.palindromeMinDigits();
+	boolean roundEnabled = DEFAULTS.roundEnabled();
+	int roundInterval = DEFAULTS.roundInterval();
+	boolean warnBefore = DEFAULTS.warnBefore();
+
+	@Override
+	public boolean memeEnabled()
+	{
+		return memeEnabled;
+	}
+
+	@Override
+	public String memeList()
+	{
+		return memeList;
+	}
+
+	@Override
+	public boolean repdigitEnabled()
+	{
+		return repdigitEnabled;
+	}
+
+	@Override
+	public int repdigitMinDigits()
+	{
+		return repdigitMinDigits;
+	}
+
+	@Override
+	public boolean sequentialEnabled()
+	{
+		return sequentialEnabled;
+	}
+
+	@Override
+	public boolean palindromeEnabled()
+	{
+		return palindromeEnabled;
+	}
+
+	@Override
+	public int palindromeMinDigits()
+	{
+		return palindromeMinDigits;
+	}
+
+	@Override
+	public boolean roundEnabled()
+	{
+		return roundEnabled;
+	}
+
+	@Override
+	public int roundInterval()
+	{
+		return roundInterval;
+	}
+
+	@Override
+	public boolean warnBefore()
+	{
+		return warnBefore;
+	}
+}

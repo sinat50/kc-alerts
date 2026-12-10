@@ -9,6 +9,11 @@ import java.util.Map;
  */
 final class SpecialNumberMatcher
 {
+	/** Internet names for a number made of one repeated digit, indexed by digit count. */
+	private static final String[] MATCHING_DIGIT_NAMES = {
+		null, null, "Dubs", "Trips", "Quads", "Quints", "Sextuple", "Septuple", "Octuple",
+	};
+
 	private final KcAlertsConfig config;
 	private final Map<Integer, String> memeNumbers;
 
@@ -19,7 +24,7 @@ final class SpecialNumberMatcher
 	}
 
 	/**
-	 * @return a short reason like "Nice" or "Repdigit", or null if the number isn't special.
+	 * @return a short reason like "Nice" or "Trips", or null if the number isn't special.
 	 */
 	String describe(int kc)
 	{
@@ -38,7 +43,7 @@ final class SpecialNumberMatcher
 
 		if (config.repdigitEnabled() && s.length() >= Math.max(2, config.repdigitMinDigits()) && isRepdigit(s))
 		{
-			return "Repdigit";
+			return matchingDigitName(s.length());
 		}
 
 		if (config.sequentialEnabled() && s.length() >= 3 && isSequential(s))
@@ -58,6 +63,12 @@ final class SpecialNumberMatcher
 		}
 
 		return null;
+	}
+
+	/** 2 digits is "Dubs", 3 is "Trips", 4 is "Quads" and so on. */
+	static String matchingDigitName(int digits)
+	{
+		return digits < MATCHING_DIGIT_NAMES.length ? MATCHING_DIGIT_NAMES[digits] : digits + " of a kind";
 	}
 
 	static boolean isRepdigit(String s)

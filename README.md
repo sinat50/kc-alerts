@@ -19,7 +19,8 @@ A RuneLite plugin that pings you when your kill count lands on a fun number.
   | 42069 | Legendary |
 
   Add your own as `number:label`, comma-separated, e.g. `99:Max level, 404:Drop not found`.
-- **Repdigits**: 111, 222, 5555... (minimum length configurable; set it to 2 to include 11, 22, 33)
+- **Matching digits**: Trips (222), Quads (5555), Quints (77777)... The minimum length is configurable;
+  set it to 2 to include Dubs (11, 22, 33).
 - **Straights**: 123, 1234, 987, 6543
 - **Palindromes** (off by default): 1221, 12321
 - **Round milestones** (off by default): every N kills

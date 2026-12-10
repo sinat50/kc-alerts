@@ -39,15 +39,24 @@ public class SpecialNumberMatcherTest
 	}
 
 	@Test
-	public void repdigits()
+	public void matchingDigitsAreNamedByLength()
 	{
-		assertEquals("Repdigit", describe(222));
-		assertEquals("Repdigit", describe(5555));
+		assertEquals("Trips", describe(222));
+		assertEquals("Quads", describe(5555));
+		assertEquals("Quints", describe(77777));
+		assertEquals("Sextuple", describe(111111));
 		assertNull(describe(22)); // below the default 3-digit minimum
 		assertNull(describe(7));
 
 		config.repdigitMinDigits = 2;
-		assertEquals("Repdigit", describe(22));
+		assertEquals("Dubs", describe(22));
+	}
+
+	@Test
+	public void matchingDigitNamesBeyondTheList()
+	{
+		assertEquals("Octuple", SpecialNumberMatcher.matchingDigitName(8));
+		assertEquals("9 of a kind", SpecialNumberMatcher.matchingDigitName(9));
 	}
 
 	@Test

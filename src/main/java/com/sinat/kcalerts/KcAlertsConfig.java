@@ -35,7 +35,7 @@ public interface KcAlertsConfig extends Config
 		return "67:¯\\_(o_o)_/¯, 69:Nice, 420:Blaze it, 666:Spooky, 777:Jackpot, 1337:Leet, 6969:Double nice, 8008:Calculator, 42069:Legendary";
 	}
 
-	@ConfigItem(keyName = "repdigitEnabled", name = "Repdigits", description = "Same digit repeated: 111, 222, 5555...",
+	@ConfigItem(keyName = "repdigitEnabled", name = "Matching digits", description = "Dubs, trips, quads: the same digit repeated, like 222 or 5555",
 		section = numbersSection, position = 2)
 	default boolean repdigitEnabled()
 	{
@@ -43,8 +43,8 @@ public interface KcAlertsConfig extends Config
 	}
 
 	@Range(min = 2, max = 6)
-	@ConfigItem(keyName = "repdigitMinDigits", name = "Repdigit min digits",
-		description = "2 = also alert on 11, 22, 33...; 3 = start at 111",
+	@ConfigItem(keyName = "repdigitMinDigits", name = "Min matching digits",
+		description = "2 = also alert on dubs (11, 22, 33...); 3 = start at trips (111)",
 		section = numbersSection, position = 3)
 	default int repdigitMinDigits()
 	{

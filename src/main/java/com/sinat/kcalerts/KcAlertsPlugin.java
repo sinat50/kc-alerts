@@ -25,8 +25,8 @@ import net.runelite.client.plugins.PluginDescriptor;
 @Slf4j
 @PluginDescriptor(
 	name = "KC Alerts",
-	description = "Alerts you when your kill count hits a fun number: 69, 420, repdigits like 222 or 5555, and more",
-	tags = {"boss", "kill", "count", "kc", "milestone", "repdigit", "meme", "69", "420"}
+	description = "Alerts you when your kill count hits a fun number: 69, 420, trips like 222, quads like 5555 and more",
+	tags = {"boss", "kill", "count", "kc", "milestone", "repdigit", "dubs", "trips", "quads", "meme", "69", "420"}
 )
 public class KcAlertsPlugin extends Plugin
 {

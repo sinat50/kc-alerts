@@ -19,6 +19,13 @@ public class AlertsTest
 	}
 
 	@Test
+	public void tripsAlert()
+	{
+		assertEquals(Collections.singletonList(new Alert("Trips!", "Vorkath KC: 222")),
+			Alerts.forKillCount("Vorkath", 222, config));
+	}
+
+	@Test
 	public void ordinaryKillCount()
 	{
 		assertTrue(Alerts.forKillCount("Zulrah", 70, config).isEmpty());
@@ -60,7 +67,7 @@ public class AlertsTest
 	public void exclaim()
 	{
 		assertEquals("Nice!", Alerts.exclaim("Nice"));
-		assertEquals("Repdigit!", Alerts.exclaim("Repdigit"));
+		assertEquals("Trips!", Alerts.exclaim("Trips"));
 		assertEquals("Leet!!", Alerts.exclaim("Leet!!"));
 		// The 67 default ends in a symbol, so it's left as-is rather than becoming ¯\_(o_o)_/¯!
 		assertEquals("¯\\_(o_o)_/¯", Alerts.exclaim("¯\\_(o_o)_/¯"));
